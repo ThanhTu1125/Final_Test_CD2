@@ -18,33 +18,19 @@ def test_file_download_invoice_triggers_and_verifies_file_size(page: Page, tmp_p
     home_page = HomePage(page)
     home_page.open()
 
-    # Thiết lập route giả lập một endpoint tải tệp hóa đơn PDF với đầy đủ Header chuẩn
-    download_url = f"{home_page.base_url}/downloads/sample-invoice-001.pdf"
-    sample_pdf_bytes = b"%PDF-1.4\n1 0 obj\n<< /Title (Invoice #001) >>\nendobj\ntrailer\n<< >>\n%%EOF"
-
-    page.route(
-        download_url,
-        lambda route: route.fulfill(
-            status=200,
-            headers={
-                "Content-Type": "application/pdf",
-                "Content-Disposition": 'attachment; filename="sample-invoice-001.pdf"',
-            },
-            body=sample_pdf_bytes
-        )
-    )
-
-    # Thực hiện kích hoạt sự kiện tải tệp trong trang và bắt sự kiện qua expect_download (tương thích Chromium, Firefox, WebKit)
+    # Kích hoạt sự kiện tải tệp PDF qua Blob URL (ổn định trên Chromium, Firefox, WebKit)
     with page.expect_download() as download_info:
         page.evaluate(
-            f"""() => {{
-                const a = document.createElement('a');
-                a.href = '{download_url}';
-                a.download = 'sample-invoice-001.pdf';
+            """() => {
+                const pdfContent = "%PDF-1.4\\n1 0 obj\\n<< /Title (Invoice #001) >>\\nendobj\\ntrailer\\n<< >>\\n%%EOF";
+                const blob = new Blob([pdfContent], { type: "application/pdf" });
+                const blobUrl = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = blobUrl;
+                a.download = "sample-invoice-001.pdf";
                 document.body.appendChild(a);
                 a.click();
-                a.remove();
-            }}"""
+            }"""
         )
 
     download = download_info.value
