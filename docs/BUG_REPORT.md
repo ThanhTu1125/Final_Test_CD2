@@ -7,7 +7,7 @@ Tài liệu ghi nhận kết quả kiểm thử hồi quy đối soát (Regressi
 ## 1. Tổng quan Kết quả Đối soát Hồi quy (PROD vs BUGGY)
 
 * **Nguyên tắc thực thi (Mục 3.12):** Giữ nguyên 100% mã nguồn test case và câu lệnh assertion (`expect` / `assert`). Mọi khác biệt về mặt cấu hình hạ tầng giữa 2 môi trường (như tiền tố đường dẫn `/#/` trên BUGGY, cấu trúc payload địa chỉ đăng ký user, và cơ chế lưu `auth-token` trong `sessionStorage` so với `localStorage`) đều được xử lý hoàn toàn tại tầng cấu hình biến môi trường (`.env`) và fixture (`conftest.py`).
-* **Tổng số lượng kịch bản kiểm thử đã chạy đối soát:** `21 test cases` (6 API + 2 BDD Scenario Outline + 13 UI).
+* **Phạm vi đối soát ghi nhận trong bảng:** `21 kịch bản cốt lõi` (6 API + 2 BDD Scenario Outline + 13 UI chức năng; bộ test đầy đủ sau khi hợp nhất còn bổ sung 3 Route/Mocking, 1 Download và 6 Data-driven).
   * **Trên môi trường PROD:** `21 / 21 PASSED (100% Xanh)`
   * **Trên môi trường BUGGY:** `16 PASSED`, **`5 FAILED (5 lỗi nghiệp vụ hệ thống bị bắt trực tiếp bởi bộ test tự động)`** + **`1 lỗi giao diện/điều hướng phát hiện bổ sung trên ảnh chụp màn hình`**.
 
